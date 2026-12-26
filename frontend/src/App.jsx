@@ -1,141 +1,143 @@
-import "./App.css";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import DashboardLayout from "./layouts/DashboardLayout";
+import MainLayout from "./layouts/MainLayout";
+import AdminBestSellersPage from "./pages/admin/AdminBestSellersPage";
+import AdminBrandDetailPage from "./pages/admin/AdminBrandDetailPage";
+import AdminCategoriesPage from "./pages/admin/AdminCategoriesPage";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import AdminEnquiriesPage from "./pages/admin/AdminEnquiriesPage";
+import AdminFinancialsPage from "./pages/admin/AdminFinancialsPage";
+import AdminInventoryPage from "./pages/admin/AdminInventoryPage";
+import AdminOrdersPage from "./pages/admin/AdminOrdersPage";
+import AdminPaymentsPage from "./pages/admin/AdminPaymentsPage";
+import AdminProductsPage from "./pages/admin/AdminProductsPage";
+import AdminServicesPage from "./pages/admin/AdminServicesPage";
+import AdminUsersPage from "./pages/admin/AdminUsersPage";
+import CartPage from "./pages/CartPage";
+import CheckoutPage from "./pages/CheckoutPage";
+import HomePage from "./pages/HomePage";
+import LabourDashboardPage from "./pages/labour/LabourDashboardPage";
+import LoginPage from "./pages/LoginPage";
+import OrderDetailPage from "./pages/OrderDetailPage";
+import OrdersPage from "./pages/OrdersPage";
+import ProductDetailPage from "./pages/ProductDetailPage";
+import ProductsPage from "./pages/ProductsPage";
+import ProfilePage from "./pages/ProfilePage";
+import RegisterPage from "./pages/RegisterPage";
+import ServicesPage from "./pages/ServicesPage";
+import ProtectedRoute from "./routes/ProtectedRoute";
+
+const ADMIN_LINKS = [
+  { to: "/admin", label: "Overview", end: true },
+  { to: "/admin/financials", label: "Profit & Revenue" },
+  { to: "/admin/best-sellers", label: "Show Best Sell" },
+  { to: "/admin/products", label: "Products" },
+  { to: "/admin/categories", label: "Categories" },
+  { to: "/admin/inventory", label: "Inventory" },
+  { to: "/admin/orders", label: "Orders" },
+  { to: "/admin/payments", label: "Payments" },
+  { to: "/admin/users", label: "Users & Labour" },
+  { to: "/admin/services", label: "Service Requests" },
+  { to: "/admin/enquiries", label: "Enquiries" },
+];
+
+const LABOUR_LINKS = [
+  { to: "/labour", label: "My Jobs & Profile", end: true },
+];
 
 function App() {
   return (
-    <div className="app">
-      {/* ==================== HERO SECTION ==================== */}
-      <section className="hero">
-        <video
-          className="hero-video"
-          autoPlay
-          muted
-          loop
-          playsInline
+    <BrowserRouter>
+      <Routes>
+        {/* Customer & Public Storefront */}
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/products" element={<ProductsPage />} />
+          <Route path="/products/:idOrSlug" element={<ProductDetailPage />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+
+          <Route
+            path="/cart"
+            element={
+              <ProtectedRoute>
+                <CartPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/checkout"
+            element={
+              <ProtectedRoute>
+                <CheckoutPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders"
+            element={
+              <ProtectedRoute>
+                <OrdersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders/:orderId"
+            element={
+              <ProtectedRoute>
+                <OrderDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
+
+        {/* Admin Dashboard */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <DashboardLayout title="Admin Dashboard" links={ADMIN_LINKS} />
+            </ProtectedRoute>
+          }
         >
-          <source src="/videos/hero.mp4" type="video/mp4" />
-          Your browser does not support the video tag.
-        </video>
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="financials" element={<AdminFinancialsPage />} />
+          <Route path="best-sellers" element={<AdminBestSellersPage />} />
+          <Route path="brands/:brandName" element={<AdminBrandDetailPage />} />
+          <Route path="products" element={<AdminProductsPage />} />
+          <Route path="categories" element={<AdminCategoriesPage />} />
+          <Route path="inventory" element={<AdminInventoryPage />} />
+          <Route path="orders" element={<AdminOrdersPage />} />
+          <Route path="payments" element={<AdminPaymentsPage />} />
+          <Route path="users" element={<AdminUsersPage />} />
+          <Route path="services" element={<AdminServicesPage />} />
+          <Route path="enquiries" element={<AdminEnquiriesPage />} />
+        </Route>
 
-        <div className="hero-overlay"></div>
+        {/* Labour / Installer Portal */}
+        <Route
+          path="/labour"
+          element={
+            <ProtectedRoute allowedRoles={["labour"]}>
+              <DashboardLayout title="Installer Portal" links={LABOUR_LINKS} />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<LabourDashboardPage />} />
+        </Route>
 
-        {/* Navigation */}
-        <header className="header">
-          <div className="container header-content">
-            <div className="logo">
-              Rabbi <span>Traders</span>
-            </div>
-
-            <nav className="nav">
-              <a href="#home">Home</a>
-              <a href="#products">Products</a>
-              <a href="#about">About</a>
-              <a href="#contact">Contact</a>
-            </nav>
-
-            <div className="header-actions">
-              <button className="icon-button">
-                Search
-              </button>
-
-              <button className="cart-button">
-                Cart <span>0</span>
-              </button>
-
-              <button className="login-button">
-                Login
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {/* Hero Content */}
-        <div className="container hero-content">
-          <div className="hero-text">
-            <h1 className="hero-label">RABBI TRADERS</h1>
-            <br />
-
-            <h1>
-              Elevate Your
-              <br />
-              <span>Living Space</span>
-            </h1>
-
-            <p className="hero-description">
-              Premium tiles and sanitary products crafted to bring
-              elegance, comfort and lasting quality to your home.
-            </p>
-
-            <div className="hero-actions">
-              <button className="primary-button">
-                Explore Products
-              </button>
-
-              <button className="secondary-button">
-                Discover More
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Scroll Indicator */}
-        <div className="scroll-indicator">
-          <span>Scroll to explore</span>
-          <div className="scroll-line"></div>
-        </div>
-      </section>
-
-      {/* ==================== CONTENT AFTER HERO ==================== */}
-
-      <section className="categories" id="products">
-        <div className="container">
-          <div className="section-heading">
-            <p>EXPLORE OUR COLLECTION</p>
-            <h2>Designed for Better Living</h2>
-          </div>
-
-          <div className="category-grid">
-            <div className="category-card">
-              <span>01</span>
-              <h3>Floor Tiles</h3>
-              <p>
-                Elegant and durable flooring solutions for
-                contemporary spaces.
-              </p>
-            </div>
-
-            <div className="category-card">
-              <span>02</span>
-              <h3>Wall Tiles</h3>
-              <p>
-                Beautiful finishes designed to transform your
-                interiors.
-              </p>
-            </div>
-
-            <div className="category-card">
-              <span>03</span>
-              <h3>Sanitary</h3>
-              <p>
-                Premium bathroom essentials and modern fittings.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="content-section" id="about">
-        <div className="container">
-          <p className="section-label">ABOUT RABBI TRADERS</p>
-          <h2>Quality that shapes your space.</h2>
-        </div>
-      </section>
-
-      <footer className="footer" id="contact">
-        <div className="container">
-          <p>© 2026 Rabbi Traders. All rights reserved.</p>
-        </div>
-      </footer>
-    </div>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
