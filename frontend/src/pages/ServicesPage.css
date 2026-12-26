@@ -1,0 +1,27 @@
+.services-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.service-request-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border-stone);
+  padding: 20px;
+  margin-bottom: 14px;
+}
+
+.service-request-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 860px) {
+  .services-layout {
+    grid-template-columns: 1fr;
+  }
+}
