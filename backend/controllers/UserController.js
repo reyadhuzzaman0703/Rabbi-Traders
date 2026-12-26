@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 
@@ -164,8 +165,204 @@ const changeMyPassword = async (req, res) => {
     }
 };
 
+const getAllUsers = async (req, res) => {
+    try {
+        const { role, isActive, q, page = 1, limit = 20 } = req.query;
+        const filter = {};
+
+        if (role && ["customer", "admin", "labour"].includes(role)) {
+            filter.role = role;
+        }
+
+        if (isActive === "true" || isActive === "false") {
+            filter.isActive = isActive === "true";
+        }
+
+        if (q && q.trim()) {
+            const escaped = q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            filter.$or = [
+                { name: { $regex: escaped, $options: "i" } },
+                { phone: { $regex: escaped, $options: "i" } },
+                { email: { $regex: escaped, $options: "i" } },
+            ];
+        }
+
+        const pageNum = Math.max(1, parseInt(page, 10) || 1);
+        const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+        const skip = (pageNum - 1) * limitNum;
+
+        const [users, total] = await Promise.all([
+            User.find(filter)
+                .select("-password")
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(limitNum)
+                .lean(),
+            User.countDocuments(filter),
+        ]);
+
+        res.status(200).json({
+            success: true,
+            count: users.length,
+            total,
+            page: pageNum,
+            pages: Math.ceil(total / limitNum),
+            users,
+        });
+    } catch (error) {
+        console.error("Get All Users Error:", error);
+        res.status(500).json({
+            success: false,
+            message: "Server error while fetching users.",
+        });
+    }
+};
+
+const getUserById = async (req, res) => {
+    try {
+        const { userId } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user ID.",
+            });
+        }
+
+        const user = await User.findById(userId).select("-password").lean();
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found.",
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            user,
+        });
+    } catch (error) {
+        console.error("Get User By ID Error:", error);
+        res.status(500).json({
+            success: false,
+            message: "Server error while fetching user.",
+        });
+    }
+};
+
+const updateUserStatus = async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const { isActive } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user ID.",
+            });
+        }
+
+        if (typeof isActive !== "boolean") {
+            return res.status(400).json({
+                success: false,
+                message: "isActive must be a boolean.",
+            });
+        }
+
+        if (userId === req.user.userId && !isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "You cannot deactivate your own account.",
+            });
+        }
+
+        const user = await User.findByIdAndUpdate(
+            userId,
+            { isActive },
+            { new: true }
+        ).select("-password");
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found.",
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: isActive
+                ? "User account activated."
+                : "User account deactivated.",
+            user,
+        });
+    } catch (error) {
+        console.error("Update User Status Error:", error);
+        res.status(500).json({
+            success: false,
+            message: "Server error while updating user status.",
+        });
+    }
+};
+
+const updateUserRole = async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const { role } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user ID.",
+            });
+        }
+
+        if (!["customer", "admin", "labour"].includes(role)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid role. Must be customer, admin, or labour.",
+            });
+        }
+
+        if (userId === req.user.userId && role !== "admin") {
+            return res.status(400).json({
+                success: false,
+                message: "You cannot remove your own admin role.",
+            });
+        }
+
+        const user = await User.findByIdAndUpdate(
+            userId,
+            { role },
+            { new: true }
+        ).select("-password");
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found.",
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "User role updated successfully.",
+            user,
+        });
+    } catch (error) {
+        console.error("Update User Role Error:", error);
+        res.status(500).json({
+            success: false,
+            message: "Server error while updating user role.",
+        });
+    }
+};
+
 module.exports = {
     getMyProfile,
     updateMyProfile,  
     changeMyPassword,
+    getAllUsers,
+    getUserById,
+    updateUserStatus,
+    updateUserRole,
 };

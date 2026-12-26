@@ -57,15 +57,27 @@ const registerUser = async(req,res)=>{
 
 
         const user = await User.create({
-            name,
-            email,
+            name: name.trim(),
+            email: email ? email.toLowerCase().trim() : undefined,
             phone: normalizedPhone,
             password: hashedPassword,
         });
-        
+
+        const token = jwt.sign(
+            {
+                userId: user._id,
+                role: user.role,
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: "7d",
+            }
+        );
+
         res.status(201).json({
             success: true,
             message: "Registration completed successfully",
+            token,
             user: {
                 id: user._id,
                 name: user.name,
@@ -73,7 +85,7 @@ const registerUser = async(req,res)=>{
                 phone: user.phone,
                 role: user.role,
             },
-        })
+        });
 
     }catch(error){
         console.error("Registration Error: ",error);
