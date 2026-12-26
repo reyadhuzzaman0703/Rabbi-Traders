@@ -1,45 +1,28 @@
 const express = require("express");
 
 const {
-    createCategory, getAllCategories, getSubcategories, searchCategories,
+    createCategory,
+    getAllCategories,
+    getSubcategories,
+    searchCategories,
+    updateCategory,
+    toggleCategoryStatus,
 } = require("../controllers/CategoryController");
 
-const authMiddleware = require("../middleware/authMiddleware");
-const roleMiddleware = require("../middleware/roleMiddleware");
+const authMiddleware = require("../middleware/AuthMiddleware");
+const { optionalAuthMiddleware } = require("../middleware/AuthMiddleware");
+const roleMiddleware = require("../middleware/RoleMiddleware");
 
 const router = express.Router();
 
-// Create category / subcategory
-// Admin only
+// Public / optional-admin category browsing
+router.get("/", optionalAuthMiddleware, getAllCategories);
+router.get("/search", optionalAuthMiddleware, searchCategories);
+router.get("/:categoryId/subcategories", optionalAuthMiddleware, getSubcategories);
 
-//category
-router.get(
-    "/",
-    authMiddleware,
-    roleMiddleware("admin"),
-    getAllCategories
-);
-
-router.get(
-    "/search",
-    authMiddleware,
-    roleMiddleware("admin"),
-    searchCategories
-);
-
-//subcategory
-router.get(
-    "/:categoryId/subcategories",
-    authMiddleware,
-    roleMiddleware("admin"),
-    getSubcategories
-);
-
-router.post(
-    "/",
-    authMiddleware,
-    roleMiddleware("admin"),
-    createCategory
-);
+// Admin only management
+router.post("/", authMiddleware, roleMiddleware("admin"), createCategory);
+router.put("/:categoryId", authMiddleware, roleMiddleware("admin"), updateCategory);
+router.patch("/:categoryId/status", authMiddleware, roleMiddleware("admin"), toggleCategoryStatus);
 
 module.exports = router;
